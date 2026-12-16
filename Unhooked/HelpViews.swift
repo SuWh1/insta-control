@@ -51,14 +51,14 @@ struct HelpList: View {
                 row("Login issues", "Trouble signing in? Start here.", "person.crop.circle.badge.questionmark", .blue) {
                     LoginHelpView()
                 }
-                row("Why Instagram opens here", "What Unhooked does, and why this way.", "questionmark.circle.fill", .indigo) {
+                row("Why Instagram opens here", "What Unreeled does, and why this way.", "questionmark.circle.fill", .indigo) {
                     WhyHereView()
                 }
                 row("How your data stays safe", "What we can and can't see.", "lock.shield.fill", .green) {
                     DataSafetyView()
                 }
             } footer: {
-                Text("Something else? Email \(AppInfo.feedbackEmail).")
+                Text("Something else? Open an issue at \(AppInfo.issues).")
             }
 
             // Reachable here too, since before logging in there is no bottom bar with the gear.
@@ -67,7 +67,7 @@ struct HelpList: View {
                     NavigationLink { AboutView() } label: {
                         HStack(spacing: 14) {
                             SettingsIcon(symbol: "info", color: .gray)
-                            Text("About Unhooked")
+                            Text("About Unreeled")
                         }
                     }
                     if let openSettings {
@@ -102,7 +102,7 @@ struct HelpList: View {
                     NavigationLink { SupportView() } label: {
                         HStack(spacing: 14) {
                             SettingsIcon(symbol: "heart.fill", color: .pink)
-                            Text("Support Unhooked")
+                            Text("Support Unreeled")
                                 .fontWeight(.semibold)
                                 .foregroundStyle(.pink)
                         }
@@ -151,7 +151,7 @@ struct LoginHelpView: View {
                 steps: ["Approve it in the Instagram app, or use the code Instagram emailed or texted you.",
                         "Give it a minute, then pull down here to reload."]),
         Problem(title: "My two-factor code isn't coming",
-                why: "The code is sent by Instagram, not by Unhooked.",
+                why: "The code is sent by Instagram, not by Unreeled.",
                 steps: ["On the code page, look for \u{201C}Try another way\u{201D} to get it by text, email or WhatsApp.",
                         "Using an authenticator app? The code is in that app.",
                         "Backup codes work too. You'll find them in the Instagram app's two-factor settings."]),
@@ -162,7 +162,7 @@ struct LoginHelpView: View {
         Problem(title: "I signed in and nothing loads",
                 why: "Usually a short hiccup on the way back from Instagram's sign-in.",
                 steps: ["Pull down on the page to reload.",
-                        "Still blank? Close Unhooked fully and open it again.",
+                        "Still blank? Close Unreeled fully and open it again.",
                         "If it stays blank, email us with a screen recording."]),
     ]
 
@@ -174,7 +174,7 @@ struct LoginHelpView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("First, the important part")
                         .font(.headline)
-                    Text("You sign in on Instagram's own page. Unhooked never sees, sends or stores your password. So when signing in fails, it's almost always Instagram's security checking a new sign-in.")
+                    Text("You sign in on Instagram's own page. Unreeled never sees, sends or stores your password. So when signing in fails, it's almost always Instagram's security checking a new sign-in.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -211,7 +211,7 @@ struct LoginHelpView: View {
                     Text("Send us a note. A screen recording of what happens helps most.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    if let mail = URL(string: "mailto:\(AppInfo.feedbackEmail)?subject=Login%20help") {
+                    if !AppInfo.feedbackEmail.isEmpty, let mail = URL(string: "mailto:\(AppInfo.feedbackEmail)?subject=Login%20help") {
                         Link(destination: mail) {
                             Label("Email us", systemImage: "envelope.fill")
                                 .font(.body.weight(.semibold))
@@ -289,11 +289,11 @@ struct WhyHereView: View {
                     .font(.title2.weight(.bold))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                Text("So Unhooked opens Instagram's own website, the same one you'd get in Safari, and leaves out Reels and whatever else you switched off.")
+                Text("So Unreeled opens Instagram's own website, the same one you'd get in Safari, and leaves out Reels and whatever else you switched off.")
                     .foregroundStyle(.secondary)
                 Text("Your account, friends and messages are exactly the same. Anything you post or send here shows up in the Instagram app too.")
                     .foregroundStyle(.secondary)
-                Text("Unhooked is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
+                Text("Unreeled is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
                     .font(.footnote)
                     .foregroundStyle(.tertiary)
                     .padding(.top, 8)
@@ -322,7 +322,7 @@ struct DataSafetyView: View {
                     .font(.title2.weight(.bold))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                Text("You sign in on instagram.com itself. The login that keeps you signed in stays on your phone and only ever goes to Instagram. Unhooked has no servers and no accounts, so there is nowhere for your data to go.")
+                Text("You sign in on instagram.com itself. The login that keeps you signed in stays on your phone and only ever goes to Instagram. Unreeled has no servers and no accounts, so there is nowhere for your data to go.")
                     .foregroundStyle(.secondary)
 
                 PrivacyLabelCard()
@@ -385,7 +385,7 @@ struct PrivacyLabelCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
-            Text("Unhooked's privacy label on the App Store")
+            Text("Unreeled's privacy label on the App Store")
                 .font(.caption2)
                 .foregroundStyle(.gray.opacity(0.8))
                 .padding(.top, 2)

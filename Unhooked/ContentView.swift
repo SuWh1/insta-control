@@ -79,7 +79,7 @@ struct ContentView: View {
                         .padding(12)
                         .background(.thinMaterial, in: Circle())
                 }
-                .accessibilityLabel("Unhooked settings")
+                .accessibilityLabel("Unreeled settings")
                 .padding(.trailing, 16)
                 .padding(.bottom, 72)
             }

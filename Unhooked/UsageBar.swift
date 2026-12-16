@@ -115,7 +115,7 @@ struct UsageBarSettings: View {
         } header: {
             if let header { Text(header) }
         } footer: {
-            Text("A small line with your time in Unhooked today and the posts you've scrolled past. Both reset at midnight.")
+            Text("A small line with your time in Unreeled today and the posts you've scrolled past. Both reset at midnight.")
         }
         if store.showUsageBar {
           Section {
@@ -129,7 +129,7 @@ struct UsageBarSettings: View {
                             }
                          ))
           } footer: {
-              Text("The line turns red and pulses once you've spent this long in Unhooked today.")
+              Text("The line turns red and pulses once you've spent this long in Unreeled today.")
           }
         }
     }

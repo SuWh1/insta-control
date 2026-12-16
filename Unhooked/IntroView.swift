@@ -60,7 +60,7 @@ struct IntroView: View {
                 .frame(width: 96, height: 96)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
-            Text("Unhooked")
+            Text("Unreeled")
                 .font(.largeTitle.bold())
             Text("Instagram, minus the part that eats your evening.")
                 .font(.title3)
@@ -149,7 +149,7 @@ struct IntroView: View {
             Spacer()
             Text("Private by design")
                 .font(.title2.bold())
-            point("lock.fill", "You log in on Instagram's own page. Unhooked never sees your password.")
+            point("lock.fill", "You log in on Instagram's own page. Unreeled never sees your password.")
             point("iphone", "Nothing leaves your phone. No tracking, no account, no ads of our own.")
             point("gearshape", "Change your choices any time: hold the first button in the bar.")
             Button {
@@ -158,7 +158,7 @@ struct IntroView: View {
                 Label("How your data stays safe", systemImage: "lock.shield.fill")
                     .font(.body.weight(.semibold))
             }
-            Text("Unhooked is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
+            Text("Unreeled is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Spacer()

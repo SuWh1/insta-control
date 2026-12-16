@@ -54,7 +54,7 @@ struct LabView: View {
             } header: {
                 Text("Beta")
             } footer: {
-                Text("Adds a phone button at the top of a chat and rings when someone calls while Unhooked is open.\n\nWhy a beta: Instagram's site for phones has no calls at all. Its site for computers has them. So Unhooked keeps a second copy of Instagram open that says it is a computer. You never see it. It presses Instagram's own call buttons for you. That is slow to start, uses more battery, and can break whenever Instagram changes its site.")
+                Text("Adds a phone button at the top of a chat and rings when someone calls while Unreeled is open.\n\nWhy a beta: Instagram's site for phones has no calls at all. Its site for computers has them. So Unreeled keeps a second copy of Instagram open that says it is a computer. You never see it. It presses Instagram's own call buttons for you. That is slow to start, uses more battery, and can break whenever Instagram changes its site.")
             }
 
             Section {
@@ -66,10 +66,10 @@ struct LabView: View {
             } header: {
                 Text("Experiments")
             } footer: {
-                Text("When you swipe back, Unhooked shows its own picture of the previous page and holds it until Instagram has finished drawing, so the old page never flashes. If swiping back ever feels wrong, switch this off to get the standard iPhone gesture.")
+                Text("When you swipe back, Unreeled shows its own picture of the previous page and holds it until Instagram has finished drawing, so the old page never flashes. If swiping back ever feels wrong, switch this off to get the standard iPhone gesture.")
             }
             Section {
-                Toggle("Unhooked's own bottom bar", isOn: toggle(\.ownBar))
+                Toggle("Unreeled's own bottom bar", isOn: toggle(\.ownBar))
             } footer: {
                 Text("Off: Instagram's own bar with its own icons, Reels taken out. Hold Home for Settings. On: the app's bar, which answers a tap at once, stays in the messages list and can be Liquid Glass.")
             }
@@ -78,7 +78,7 @@ struct LabView: View {
                 Section {
                     Toggle("Liquid Glass bottom bar", isOn: toggle(\.glassBar))
                 } footer: {
-                    Text("The bottom bar floats over the page as a capsule, like in Instagram's newest app, and posts scroll on underneath it. Instagram's own bar gets frosted glass; Unhooked's own bar gets Apple's Liquid Glass.")
+                    Text("The bottom bar floats over the page as a capsule, like in Instagram's newest app, and posts scroll on underneath it. Instagram's own bar gets frosted glass; Unreeled's own bar gets Apple's Liquid Glass.")
                 }
             }
 
@@ -91,7 +91,7 @@ struct LabView: View {
             } header: {
                 Text("Keyboard")
             } footer: {
-                Text("In a chat, the messages and the message box move together with the keyboard. If a chat ever looks wrong when the keyboard opens or closes, switch this off: Unhooked then slides a picture of the chat instead.")
+                Text("In a chat, the messages and the message box move together with the keyboard. If a chat ever looks wrong when the keyboard opens or closes, switch this off: Unreeled then slides a picture of the chat instead.")
             }
 
             Section {
@@ -162,7 +162,7 @@ struct TroubleshootingView: View {
             Section {
                 Toggle("Bare mode", isOn: toggle(\.bareMode))
             } footer: {
-                Text("Loads Instagram with none of Unhooked's changes, Reels included. Only for checking whether a glitch comes from Unhooked or from Instagram's site. A gear floats bottom right to get back here.")
+                Text("Loads Instagram with none of Unreeled's changes, Reels included. Only for checking whether a glitch comes from Unreeled or from Instagram's site. A gear floats bottom right to get back here.")
             }
             Section {
                 Toggle("Scroll readout", isOn: toggle(\.scrollReadout))
@@ -223,7 +223,7 @@ struct AboutView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
                         .padding(.bottom, 8)
                         .accessibilityHidden(true)
-                    Text("Unhooked")
+                    Text("Unreeled")
                         .font(.title2.weight(.bold))
                     Text("Instagram without Reels")
                         .foregroundStyle(.secondary)
@@ -243,7 +243,7 @@ struct AboutView: View {
 
             Section {
                 AboutRow(symbol: "lock.fill", title: "Between you and Instagram",
-                         text: "Your login, messages and photos never pass through Unhooked.")
+                         text: "Your login, messages and photos never pass through Unreeled.")
                 AboutRow(symbol: "eye.slash.fill", title: "Nothing is collected",
                          text: "No server of its own, no ads, no tracking.")
                 AboutRow(symbol: "iphone", title: "Kept on this iPhone",
@@ -262,7 +262,7 @@ struct AboutView: View {
 
             Section {
                 AboutRow(symbol: "arrow.triangle.2.circlepath", title: "Instagram changes its site often",
-                         text: "If something hidden shows up again, or a page looks broken, an update of Unhooked is usually all it takes.")
+                         text: "If something hidden shows up again, or a page looks broken, an update of Unreeled is usually all it takes.")
                 AboutRow(symbol: "phone.fill", title: "Calls are a beta",
                          text: "Instagram's site for phones has none. Switch them on in the Lab.")
             } header: {
@@ -276,11 +276,11 @@ struct AboutView: View {
                     }
                     if let url = URL(string: AppInfo.website), !AppInfo.website.isEmpty {
                         Link(destination: url) { Label("Website", systemImage: "globe") }
-                        ShareLink(item: url) { Label("Share Unhooked", systemImage: "square.and.arrow.up") }
+                        ShareLink(item: url) { Label("Share Unreeled", systemImage: "square.and.arrow.up") }
                     }
                     if !AppInfo.appStoreID.isEmpty,
                        let url = URL(string: "https://apps.apple.com/app/id\(AppInfo.appStoreID)?action=write-review") {
-                        Link(destination: url) { Label("Rate Unhooked", systemImage: "star") }
+                        Link(destination: url) { Label("Rate Unreeled", systemImage: "star") }
                     }
                 } header: {
                     Text("Contact")
@@ -293,19 +293,19 @@ struct AboutView: View {
                 NavigationLink {
                     SupportView()
                 } label: {
-                    Label("Support Unhooked", systemImage: "heart.fill")
+                    Label("Support Unreeled", systemImage: "heart.fill")
                         .fontWeight(.semibold)
                         .foregroundStyle(.pink)
                 }
                 .listRowBackground(Color.pink.opacity(0.13))
             } footer: {
-                Text("Unhooked is free for everyone and always will be.")
+                Text("Unreeled is free for everyone and always will be.")
             }
 
             Section {
                 NavigationLink("What's new") { WhatsNewView() }
             } footer: {
-                Text("Unhooked is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
+                Text("Unreeled is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
             }
         }
         .navigationTitle("About")
@@ -323,8 +323,8 @@ struct AboutView: View {
         parts.scheme = "mailto"
         parts.path = AppInfo.feedbackEmail
         parts.queryItems = [
-            URLQueryItem(name: "subject", value: "Unhooked \(AppInfo.version)"),
-            URLQueryItem(name: "body", value: "What happened (or your idea):\n\n\nWhat you expected:\n\n\nScreenshots or a screen recording help a lot, add them if you can.\n\nUnhooked \(AppInfo.version), iOS \(UIDevice.current.systemVersion)\n"),
+            URLQueryItem(name: "subject", value: "Unreeled \(AppInfo.version)"),
+            URLQueryItem(name: "body", value: "What happened (or your idea):\n\n\nWhat you expected:\n\n\nScreenshots or a screen recording help a lot, add them if you can.\n\nUnreeled \(AppInfo.version), iOS \(UIDevice.current.systemVersion)\n"),
         ]
         return parts.url
     }

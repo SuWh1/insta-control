@@ -58,7 +58,7 @@ test('should build with the values in .env, or plain defaults without one', () =
   const env = fs.existsSync(path.join(root, '.env')) ? read('.env') : '';
   const wanted = (key, fallback) => (env.match(new RegExp('^' + key + '=(.*)$', 'm')) || [])[1] || fallback;
   assert.deepStrictEqual([built('PRODUCT_BUNDLE_IDENTIFIER'), built('DEVELOPMENT_TEAM'), built('INFOPLIST_KEY_CFBundleDisplayName')],
-    [wanted('BUNDLE_ID', 'com.example.unhooked'), wanted('DEVELOPMENT_TEAM', ''), wanted('APP_NAME', 'Unhooked')]);
+    [wanted('BUNDLE_ID', 'com.example.unreeled'), wanted('DEVELOPMENT_TEAM', ''), wanted('APP_NAME', 'Unreeled')]);
 });
 
 test('should read the renew settings from .env and refuse missing or odd ones', () => {
@@ -68,6 +68,27 @@ test('should read the renew settings from .env and refuse missing or odd ones', 
   assert.strictEqual(check('APP_NAME=My App\nBUNDLE_ID=com.example.app\nDEVELOPMENT_TEAM=ABCDE12345\nPHONE_ID=00008150-0001\n'), 'APP_ID=ABCDE12345.com.example.app PHONE=00008150-0001');
   assert.strictEqual(check('BUNDLE_ID=com.example.app\nPHONE_ID=00008150-0001\n'), 'refused 1');
   assert.strictEqual(check('BUNDLE_ID=com.example.app\nDEVELOPMENT_TEAM=$(rm -rf ~)\nPHONE_ID=x\n'), 'refused 1');
+});
+
+test("should use its own name, icon and contacts, as Unhooked's terms ask, and credit Unhooked", () => {
+  const swift = fs.readdirSync(path.join(root, 'Unhooked')).filter(f => f.endsWith('.swift'));
+  const said = [];
+  for (const f of swift) {
+    for (const m of read('Unhooked/' + f).matchAll(/"([^"\n]*Unhooked[^"\n]*)"/g)) {
+      if (!/^\[Unhooked\]|_UnhookedNoStrip|[Bb]ased on Unhooked/.test(m[1])) said.push(f + ': ' + m[1]);
+    }
+  }
+  assert.deepStrictEqual(said, []);
+  assert.ok(!swift.some(f => read('Unhooked/' + f).includes('unhookedteam@')));
+  assert.match(read('Unhooked/AppInfo.swift'), /madeBy = "Based on Unhooked by Panagis Xydis"/);
+  assert.match(read('Config/App.xcconfig'), /^APP_NAME = Unreeled$/m);
+  assert.match(read('.env.example'), /^APP_NAME=Unreeled$/m);
+  // 86db4bf is the Unhooked version this fork started from.
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  const about = 'Unhooked/Assets.xcassets/AboutIcon.imageset/about-icon.png';
+  const icon = 'Unhooked/Assets.xcassets/AppIcon.appiconset/icon-1024.png';
+  assert.notStrictEqual(git('hash-object', about), git('rev-parse', '86db4bf:' + about));
+  assert.notStrictEqual(git('rev-parse', ':' + icon), git('rev-parse', '86db4bf:' + icon));
 });
 
 test('should carry one opaque 1024 icon and none of the old hook icons', () => {

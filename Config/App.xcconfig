@@ -1,6 +1,6 @@
 // Personal values come from .env at the top of the repo (copy .env.example). .env is never committed.
-APP_NAME = Unhooked
-BUNDLE_ID = com.example.unhooked
+APP_NAME = Unreeled
+BUNDLE_ID = com.example.unreeled
 DEVELOPMENT_TEAM =
 #include? "../.env"
 

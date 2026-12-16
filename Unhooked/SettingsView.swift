@@ -192,7 +192,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Focus")
                 } footer: {
-                    Text("Messages only opens Unhooked on your messages and closes the feed and search.")
+                    Text("Messages only opens Unreeled on your messages and closes the feed and search.")
                 }
 
                 Section {
@@ -214,7 +214,7 @@ struct SettingsView: View {
                     SettingsLink(title: "How your data stays safe", symbol: "lock.shield.fill", color: .green, value: "") {
                         DataSafetyView()
                     }
-                    SettingsLink(title: "About Unhooked", symbol: "info", color: .gray, value: AppInfo.version) {
+                    SettingsLink(title: "About Unreeled", symbol: "info", color: .gray, value: AppInfo.version) {
                         AboutView()
                     }
                 }
@@ -226,7 +226,7 @@ struct SettingsView: View {
                     } label: {
                         HStack(spacing: 12) {
                             SettingsIcon(symbol: "heart.fill", color: .pink)
-                            Text("Support Unhooked")
+                            Text("Support Unreeled")
                                 .fontWeight(.semibold)
                                 .foregroundStyle(.pink)
                         }
@@ -247,7 +247,7 @@ struct SettingsView: View {
                     Button("Reset all settings") { askReset = true }
                     Button("Log out of Instagram", role: .destructive) { askLogOut = true }
                 } footer: {
-                    Text("Unhooked is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
+                    Text("Unreeled is not affiliated with, endorsed by or sponsored by Instagram or Meta.")
                 }
             }
             .alert("Reset all settings?", isPresented: $askReset) {
@@ -267,7 +267,7 @@ struct SettingsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This removes the Instagram login and everything Instagram saved in Unhooked. Your settings stay.")
+                Text("This removes the Instagram login and everything Instagram saved in Unreeled. Your settings stay.")
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -384,7 +384,7 @@ struct LimitSettings: View {
                     }
                 ))
             } footer: {
-                Text("Each time you pass that many posts in your feed today, Unhooked asks if you're done for now. You can always keep scrolling.")
+                Text("Each time you pass that many posts in your feed today, Unreeled asks if you're done for now. You can always keep scrolling.")
             }
         }
         .navigationTitle("Time limits")
