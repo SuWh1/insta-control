@@ -332,6 +332,14 @@ final class RuleStore {
         return host == "instagram.com" || host.hasSuffix(".instagram.com")
     }
 
+    /// Instagram's pages for signing in, signing up and proving who you are.
+    func isLoginPage(_ url: URL?) -> Bool {
+        guard let url, isInstagramHost(url.host) else { return false }
+        let pages = ["/accounts/login", "/accounts/emailsignup", "/accounts/signup", "/accounts/password/reset",
+                     "/accounts/two_factor", "/accounts/suspended", "/challenge", "/auth_platform/"]
+        return pages.contains { url.path.hasPrefix($0) }
+    }
+
     // MARK: Loading and resolving
 
     private static func isOn(_ block: Block, defaults: UserDefaults) -> Bool {

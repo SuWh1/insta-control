@@ -36,6 +36,9 @@ struct InstagramWebView: UIViewRepresentable {
         }
         #endif
         configuration.allowsInlineMediaPlayback = true
+        // Named like Safari, as other iPhone browsers are; plain WebKit got Instagram's captcha loop (15 Dec 2026).
+        let major = UIDevice.current.systemVersion.split(separator: ".").first ?? "27"
+        configuration.applicationNameForUserAgent = "Version/\(major).0 Mobile/15E148 Safari/604.1"
         for script in Injector.userScripts(for: store.active) {
             configuration.userContentController.addUserScript(script)
         }

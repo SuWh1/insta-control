@@ -92,7 +92,7 @@ final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScri
         urlObservation = webView.observe(\.url, options: [.initial, .new]) { [weak self] webView, _ in
             Task { @MainActor in
                 guard let self else { return }
-                let login = WebCoordinator.isLoginPage(webView.url)
+                let login = self.store.isLoginPage(webView.url)
                 if self.model.onLoginPage != login {
                     self.model.onLoginPage = login
                     #if DEBUG
@@ -108,14 +108,6 @@ final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScri
                 self?.model.progress = webView.estimatedProgress
             }
         }
-    }
-
-    /// Instagram's pages for signing in, signing up and proving who you are.
-    static func isLoginPage(_ url: URL?) -> Bool {
-        guard let url, url.host?.hasSuffix("instagram.com") == true else { return false }
-        let pages = ["/accounts/login", "/accounts/emailsignup", "/accounts/signup", "/accounts/password/reset",
-                     "/accounts/two_factor", "/accounts/suspended", "/challenge"]
-        return pages.contains { url.path.hasPrefix($0) }
     }
 
     /// True when Instagram's login cookie is present.
