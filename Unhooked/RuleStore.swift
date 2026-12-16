@@ -40,7 +40,7 @@ struct Block: Codable, Identifiable {
     var hideArticlesWithText: [String]?
     /// Regular expressions for address paths that are refused.
     var blockPaths: [String]?
-    /// Kinds of feed item to take out of Instagram's feed data before it is drawn: "suggested", "ad", "video".
+    /// Kinds of feed item to take out of Instagram's feed data before it is drawn: "suggested", "ad", "reel", "video".
     var dropFeedItems: [String]?
     /// Shown under the feed once it has been cut short because only unwanted items were left.
     var feedEndNote: String?

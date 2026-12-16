@@ -62,6 +62,7 @@ enum GuardScript {
       var FEED = 'xdt_api__v1__feed__timeline__connection';
       var feedStats = { pages: 0, removed: 0, ended: false };
       var emptyPages = 0;
+      var reelPages = 0;
       function unwanted(node) {
         if (!node || typeof node !== 'object') { return false; }
         if (drop.all) { return true; }
@@ -69,6 +70,8 @@ enum GuardScript {
         if (drop.ad && (node.ad || (story && story.ad))) { return true; }
         if (drop.suggested && (story || node.suggested_users)) { return true; }
         var media = node.media;
+        var shown = media || (story && story.media);
+        if (drop.reel && shown && shown.product_type === 'clips') { return true; }
         if (drop.video && media && hasVideo(media)) { return true; }
         if (drop.ai && media && media.ai_label_info) { return true; }
         return false;
@@ -115,7 +118,7 @@ enum GuardScript {
         var kept = edges.filter(function (edge) { return !unwanted(edge && edge.node); });
         feedStats.pages += 1;
         keptSoFar += kept.length;
-        if (kept.length === edges.length) { emptyPages = 0; return; }
+        if (kept.length === edges.length) { emptyPages = 0; reelPages = 0; return; }
         feedStats.removed += edges.length - kept.length;
         var real = kept.length;
         // A feed with nothing in it at all makes Instagram give up on the feed: it shows a page of
@@ -140,8 +143,11 @@ enum GuardScript {
         // Once you have seen everything from the people you follow, Instagram sends suggested posts
         // only, without end. Three pages in a row with nothing left means the feed is finished.
         // Say so, or Instagram would keep asking its servers for more.
-        emptyPages = real ? 0 : emptyPages + 1;
-        if (emptyPages >= 3 && feed.page_info) {
+        // A page whose posts from people you follow were all dropped is not the end yet, up to ten in a row.
+        var followed = edges.some(function (edge) { return edge && edge.node && edge.node.media; });
+        emptyPages = real || followed ? 0 : emptyPages + 1;
+        reelPages = real ? 0 : reelPages + (followed ? 1 : 0);
+        if ((emptyPages >= 3 || reelPages >= 10) && feed.page_info) {
           feed.page_info.has_next_page = false;
           feedStats.ended = true;
         }

@@ -67,9 +67,19 @@
       "group": "feed"
     },
     {
+      "id": "feedReels",
+      "title": "Reels in your feed",
+      "detail": "Also from accounts you follow. Photo sets with a clip in them stay.",
+      "default": true,
+      "dropFeedItems": [
+        "reel"
+      ],
+      "group": "feed"
+    },
+    {
       "id": "feedVideos",
-      "title": "Videos in your feed",
-      "detail": "Every post with a video in it, also from accounts you follow.",
+      "title": "All videos in your feed",
+      "detail": "Reels and every other post with a video in it.",
       "default": false,
       "dropFeedItems": [
         "video"

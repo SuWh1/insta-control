@@ -166,7 +166,7 @@ check('gear is drawn in the old Reels slot', r.styles[0].includes("a[data-unhook
   const parse = (r, text) => vm.runInContext('JSON.parse(' + JSON.stringify(text) + ')', r.ctx);
   const kinds = v => v.data[KEY].edges.map(e => e.node.media ? 'post' : e.node.ad ? 'ad' : 'suggested').join(',');
 
-  r = run('/', { ads: false });
+  r = run('/', { ads: false, feedReels: false });
   let v = parse(r, page([post, suggested, ad, suggested, reel]));
   check('suggested posts are removed from the feed data, the rest stays in order', kinds(v) === 'post,ad,post');
   check('other data passes through untouched', JSON.stringify(parse(r, '{"a":[1,2,{"b":null}]}')) === '{"a":[1,2,{"b":null}]}');
@@ -196,7 +196,30 @@ check('gear is drawn in the old Reels slot', r.styles[0].includes("a[data-unhook
   check('video posts are removed when switched on', kinds(parse(r, page([post, reel, post]))) === 'post,post');
   const album = kids => ({ media: { product_type: 'carousel_container', media_type: 8, carousel_media: kids.map(t => ({ media_type: t })) }, ad: null, explore_story: null });
   check('a set of photos stays, a set with a video in it goes', parse(r, page([album([1, 1, 1]), album([1, 2, 1]), post])).data[KEY].edges.length === 2);
-  r = run('/', { suggested: false, ads: false });
+  r = run('/');
+  v = parse(r, page([post, reel, album([1, 2, 1]), reel, post]));
+  check('Reels are removed by default, photos and photo sets with a clip stay', v.data[KEY].edges.map(e => e.node.media.product_type).join(',') === 'feed,carousel_container,feed');
+  check('a suggested Reel goes too when only Reels are hidden', (() => {
+    const only = run('/', { suggested: false, ads: false });
+    const node = { media: null, ad: null, explore_story: { media: reel.media, ad: null } };
+    return parse(only, page([post, node, suggested])).data[KEY].edges.length === 2;
+  })());
+  {
+    const r3 = run('/');
+    const coded = { media: { ...reel.media, code: 'Creel_1' }, ad: null, explore_story: null };
+    const first = parse(r3, page([coded, suggested]));
+    check('a first batch of only Reels keeps one, hidden on the page', first.data[KEY].edges.length === 1 && r3.styles.some(s => s.includes('article:has(a[href*="/Creel_1/"]) { display: none !important; }')));
+    const next = () => parse(r3, page([reel, suggested])).data[KEY].page_info.has_next_page;
+    check('Reels from people you follow do not end the feed early', [next(), next(), next(), next()].every(Boolean));
+    check('but it does not search through them forever', [next(), next(), next(), next(), next()].pop() === false);
+  }
+  {
+    const r4 = run('/');
+    const next = nodes => parse(r4, page(nodes)).data[KEY].page_info.has_next_page;
+    next([post]); next([reel]); next([suggested]); next([reel]); next([suggested]);
+    check('Reels in between start the count of suggested-only batches again', next([suggested]) === true && next([suggested]) === false);
+  }
+  r = run('/', { suggested: false, ads: false, feedReels: false });
   check('with nothing to remove, JSON.parse is left alone', r.ctx.window.__unhookedFeed === undefined && kinds(parse(r, page([post, suggested, ad]))) === 'post,suggested,ad');
 
   // the first page comes nested deep inside the web page
