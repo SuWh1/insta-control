@@ -1,11 +1,11 @@
 # insta-control
 
-Instagram without Reels for iPhone, built from Unhooked (git remote `upstream`). The app shows instagram.com in a web view, and `Unhooked/GuardScript.swift` takes Reels out. It is not on the App Store: each person builds it with their own Apple account.
+Unreeled: Instagram without Reels for iPhone, a fork of Unhooked (git remote `upstream`). The app shows instagram.com in a web view, and `Unhooked/GuardScript.swift` takes Reels out. It is not on the App Store: each person builds it with their own Apple account.
 
 ## Rules
 - Personal values live only in `.env`: the app name, bundle ID, team and iPhone ID. `Config/App.xcconfig` includes it, and `scripts/renew-phone.sh` reads it. Never write these values into the project, scripts, docs or tests.
 - Sign only with the team in `.env`. Never touch other teams' provisioning profiles on the Mac.
-- No Instagram name or logo in the repo. A personal icon stays local: run `git update-index --skip-worktree` on `icon-1024.png`.
+- The public app is called Unreeled and has its own icon. Never use Unhooked's name or icon (TRADEMARK.md), or Instagram's, in the repo. A personal icon stays local: run `git update-index --skip-worktree` on `icon-1024.png`.
 - Keep the diff to upstream small, so upstream fixes still merge when Instagram changes its site.
 - Commit only when the owner asks. Ask before booting a simulator or running `tests/ui/run.sh`.
 

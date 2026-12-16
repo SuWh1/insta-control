@@ -1,10 +1,12 @@
-# insta-control
+# Unreeled
 
-Instagram without Reels on your iPhone. It is built on [Unhooked](https://github.com/Unhooked-Team/unhooked) (MIT licence): an app that shows instagram.com and takes Reels out everywhere. This fork adds the changes below. It is not on the App Store: you build it yourself, and a free Apple account is enough.
+Instagram without Reels on your iPhone. Unreeled shows instagram.com in its own app, takes Reels out everywhere and keeps your feed, stories, messages, profiles and search.
 
-Not affiliated with Instagram or Meta.
+It is based on [Unhooked](https://github.com/Unhooked-Team/unhooked) by Panagis Xydis, used under the MIT licence. Unhooked's name and icon belong to its author (see [TRADEMARK.md](TRADEMARK.md)), so this fork has its own. Most of the app is Unhooked's work; this fork adds the changes listed below.
 
-## What this fork adds
+It is not on the App Store. You build it for your own iPhone with your own Apple account, and a free one is enough.
+
+## What this fork adds to Unhooked
 
 | Area | Change |
 |---|---|
@@ -15,6 +17,8 @@ Not affiliated with Instagram or Meta.
 | Renewing | A free Apple account signs apps for 7 days. `scripts/renew-phone.sh` renews the app from your Mac, every evening if you like, and the app warns you in its last 2 days. |
 | Your settings | Your app name, IDs and iPhone live in `.env`, which is never committed. |
 
+Everything else is Unhooked's: switches for suggested posts, ads, stories and counts, Reels sent in messages, messages only, a daily limit, swipe to reply, pull to reload, smooth swipe back and calls in the Lab.
+
 ## Set up
 
 1. A Mac with Xcode 26 or later. In Xcode > Settings > Accounts, add your Apple ID (a free one works). Select it, then Manage Certificates > + > Apple Development.
@@ -23,7 +27,7 @@ Not affiliated with Instagram or Meta.
    | Key | What it is | Where to find it |
    |---|---|---|
    | `APP_NAME` | The name under the icon | Your choice |
-   | `BUNDLE_ID` | A unique ID for your copy of the app | Your choice, for example `com.yourname.unhooked` |
+   | `BUNDLE_ID` | A unique ID for your copy of the app | Your choice, for example `com.yourname.unreeled` |
    | `DEVELOPMENT_TEAM` | Your Apple team ID, 10 letters and digits | Run `security find-identity -v -p codesigning` to see your "Apple Development: …" name, then `security find-certificate -c "Apple Development: Your Name" -p \| openssl x509 -noout -subject`. The team ID is the `OU=` value. |
    | `PHONE_ID` | Your iPhone | Connect it and run `xcrun devicectl list devices`. It is the Identifier column. |
 
@@ -31,82 +35,31 @@ Not affiliated with Instagram or Meta.
 4. Run `scripts/renew-phone.sh --now`. It builds the app and installs it. The first time, trust your Apple ID on the iPhone under Settings > General > VPN & Device Management.
 5. Optional: run `scripts/renew-phone.sh --install` and the Mac checks every evening at 20:00, renewing when 3 days or less are left. You get a Mac notification either way, and the log is `~/Library/Logs/insta-control-renew.log`.
 
-To use your own icon, replace `Unhooked/Assets.xcassets/AppIcon.appiconset/icon-1024.png` with a 1024 x 1024 PNG without transparency. If it should not be committed, run `git update-index --skip-worktree` on that path.
-
-## Tests for this fork
-
-| Command | What it checks |
-|---|---|
-| `node tests/guard-test.js` | The page script in a stand-in page: Reels out of the feed, the floating bar, holding Home, the start screen |
-| `node --test tests/look-test.js` | The `.env` wiring, bar order, defaults, login pages, the expiry warning and the renew script's settings |
-
----
-
-# Unhooked
-
-Instagram without Reels, for iPhone.
-
-Made by Panagis Xydis, an engineering student.
-
-Unhooked shows instagram.com inside its own app and hides the parts that are built to keep you scrolling. Your feed, stories, messages, profiles and search stay. It is free, has no ads and collects nothing.
-
-Status: in development. It is not on the App Store yet. You can build it yourself with Xcode.
-
-## What it does
-
-| Area | What you get |
-|---|---|
-| Reels | No Reels button, no Reels feed, no Reels tab on profiles. Always on. |
-| Your feed | Switches for suggested posts, ads, videos, posts labelled as AI, the stories row, like and comment counts, comments, or the whole feed |
-| Around Instagram | Switches for the Explore grid (search still works), suggested people, the Threads button and the "Use the app" banner |
-| Reels sent in messages | Play and swipe freely, play only the one sent, or don't open them |
-| Focus | Messages only, a daily limit, a break reminder, and the time spent today |
-| Messages | Swipe a message sideways to reply, as in Instagram's own app |
-| Look and feel | Unhooked's own bottom bar, pull down to reload, smooth swipe back, haptics, greyscale |
-| Lab | Experiments and betas. Calls are a beta here. |
-
-## Screenshots
-
-| Settings | Feed switches | Daily limit | Lab | About |
-|---|---|---|---|---|
-| <img src="screenshots/settings.png" width="170"> | <img src="screenshots/settings-2.png" width="170"> | <img src="screenshots/daily-limit.png" width="170"> | <img src="screenshots/lab.png" width="170"> | <img src="screenshots/about.png" width="170"> |
-
-These show Unhooked's own screens. Pictures of Instagram itself are left out on purpose.
+To use another icon, replace `Unhooked/Assets.xcassets/AppIcon.appiconset/icon-1024.png` with a 1024 x 1024 PNG without transparency. If it should stay on your Mac only, run `git update-index --skip-worktree` on that path.
 
 ## How it works
 
-- The app is a web view that loads instagram.com. There is no server and no account with Unhooked.
-- Every switch is one block in `Unhooked/rules.json`. To add a switch, add a block there. No Swift changes needed.
-- A script (`Unhooked/GuardScript.swift`) is handed to every page before it draws. It hides what is switched off, refuses the addresses that are closed (the Reels feed), and takes unwanted posts out of the feed's data before Instagram draws them, so nothing jumps.
-- The app itself checks every full page load against the same rules (`Unhooked/WebCoordinator.swift`).
+- The app is a web view that loads instagram.com. There is no server and no account, and nothing is collected.
+- Every switch is a block in `Unhooked/rules.json`.
+- `Unhooked/GuardScript.swift` runs in every page before it draws. It hides what is switched off, refuses the Reels addresses and takes unwanted posts out of the feed's data before Instagram draws them.
+- `Unhooked/WebCoordinator.swift` checks every full page load against the same rules.
 
-## Build and run
-
-1. You need a Mac with Xcode 26 or later.
-2. Open `Unhooked.xcodeproj`.
-3. Pick a simulator in the bar at the top and press Run.
-4. For your own iPhone: click the Unhooked project, then the Unhooked target, then Signing & Capabilities. Choose your own team and your own bundle identifier. Then pick the iPhone and press Run.
+The code keeps Unhooked's folder and file names, so fixes from Unhooked can still be merged.
 
 ## Tests
 
 | Command | What it checks |
 |---|---|
-| `node tests/guard-test.js` | The page script against the rules, 91 cases, no simulator needed |
-| `sh tests/ui/run.sh` | Real taps, pulls and swipes in the simulator "iPhone 17". Most tests use small stand-in pages (`tests/ui/pages`). A few open the real site and need a simulator that is logged in. |
-| `tests/probes/` | Debug scripts that read the shape of Instagram's pages in the simulator. Used when Instagram changes something. |
+| `node tests/guard-test.js` | The page script in a stand-in page: Reels out of the feed, the floating bar, holding Home, the start screen |
+| `node --test tests/look-test.js` | The `.env` wiring, own name and icon, bar order, defaults, login pages, the expiry warning and the renew script's settings |
+| `sh tests/ui/run.sh` | Real taps and swipes in the simulator "iPhone 17" (from Unhooked) |
 
-Test output goes to `tests/ui/out` and `tests/probes/out`. Both are kept out of git, because pictures from the real site show the account that was logged in.
+## Bugs and ideas
 
-## Privacy and support
-
-See [docs/privacy-and-support.md](docs/privacy-and-support.md). Suggestions and bug reports: unhookedteam@gmail.com
+Open an issue: https://github.com/SuWh1/insta-control/issues
 
 ## Licence
 
-The code is free to use under the MIT licence, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The licence keeps Unhooked's copyright notice. Unhooked's name and icon are not part of it ([TRADEMARK.md](TRADEMARK.md)).
 
-The name "Unhooked" and the app icon are not part of that licence, see [TRADEMARK.md](TRADEMARK.md). If you publish your own version, give it a different name and icon.
-
-## Not affiliated
-
-Unhooked is not affiliated with, endorsed by or sponsored by Instagram or Meta. Instagram is a trademark of Meta.
+Not affiliated with, endorsed by or sponsored by Instagram, Meta or Unhooked's author. Instagram is a trademark of Meta.
