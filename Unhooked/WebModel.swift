@@ -6,6 +6,27 @@ import WebKit
 final class WebModel: ObservableObject {
     /// False until the page has something to show. The start screen covers it until then.
     @Published var pageReady = false
+    /// When the app stops opening, while that is two days or less away.
+    @Published var expiryWarning: Date?
+
+    /// Says once a day, in the last two days, that the app needs renewing on the Mac.
+    func checkExpiry() {
+        #if DEBUG
+        // Testing aid: "-expiryPreview YES" shows the warning now, as it will look in the last two days.
+        if UserDefaults.standard.bool(forKey: "expiryPreview") { expiryWarning = Expiry.date ?? Date(); return }
+        #endif
+        guard let expiry = Expiry.date, Expiry.isSoon(expiry),
+              UserDefaults.standard.string(forKey: "expiryWarnedOn") != Self.today else { return }
+        expiryWarning = expiry
+    }
+
+    /// Counted as warned only once it was seen: an alert can't show while a sheet such as Settings is open.
+    func expirySeen() {
+        expiryWarning = nil
+        UserDefaults.standard.set(Self.today, forKey: "expiryWarnedOn")
+    }
+
+    private static var today: String { Date().formatted(.iso8601.year().month().day()) }
     @Published var isLoading = false
     @Published var failure: String?
     /// The page's own background colour, used to fill the areas around the web view (status bar, home bar).

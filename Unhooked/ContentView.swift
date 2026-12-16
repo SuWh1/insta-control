@@ -242,11 +242,20 @@ struct ContentView: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.32), value: model.callHidden)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.popup != nil)
-        .onAppear { if !model.onLoginPage { UsageTracker.shared.start() } }
+        .alert("This app stops opening soon", isPresented: Binding(get: { model.expiryWarning != nil }, set: { if !$0 { model.expirySeen() } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("On \((model.expiryWarning ?? Date()).formatted(.dateTime.weekday(.wide).day().month().hour().minute())). The Mac renews it every week by itself. If it hasn't, connect the iPhone to the Mac and renew it. Your login stays.")
+        }
+        .onAppear {
+            if !model.onLoginPage { UsageTracker.shared.start() }
+            model.checkExpiry()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 if !model.onLoginPage { UsageTracker.shared.start() }
                 model.checkLimits()
+                model.checkExpiry()
             } else {
                 UsageTracker.shared.stop()
                 // Left Unhooked after "I'm done for now": next time it opens as usual.
