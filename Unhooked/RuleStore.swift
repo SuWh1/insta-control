@@ -174,9 +174,9 @@ final class RuleStore {
     }
 
     /// Lab: the bottom bar as a floating Liquid Glass capsule, as in Instagram's newest app. Only on
-    /// iOS 26 and later, and only with Unhooked's own bar. Off unless switched on.
+    /// iOS 26 and later, and only with Unhooked's own bar. On unless switched off.
     var glassBar: Bool {
-        get { defaults.bool(forKey: "extra.glassBar") }
+        get { Self.onUnlessOff("extra.glassBar", defaults) }
         set { defaults.set(newValue, forKey: "extra.glassBar") }
     }
 
@@ -398,7 +398,7 @@ final class RuleStore {
         if let dmReels = file.choices.first(where: { $0.id == "dmReels" }) {
             rules.dmReels = value(of: dmReels, defaults: defaults)
         }
-        rules.glassBar = glassAvailable && rules.ownBar && defaults.bool(forKey: "extra.glassBar")
+        rules.glassBar = glassAvailable && rules.ownBar && onUnlessOff("extra.glassBar", defaults)
         if rules.messagesOnly {
             // The messages list is home, and the feed and search send you back there.
             rules.home = "/direct/inbox/"

@@ -57,7 +57,7 @@ final class BarState: ObservableObject {
     }
 }
 
-/// Unhooked's own bottom bar: Home, Search, Settings, Messages, Profile.
+/// The app's own bottom bar: Home, Messages, Search, Profile, as in Instagram's app without Reels.
 /// Instagram's bar is part of the web page, so it only changes once the page has, and it is missing
 /// in the messages list. This one belongs to the app: it answers a tap at once and is there wherever
 /// the app decides.
@@ -80,11 +80,6 @@ struct BottomBar: View {
         HStack(spacing: 0) {
             if !messagesOnly {
                 tab(.home, "house", "house.fill", "Home")
-                tab(.search, "magnifyingglass", "magnifyingglass", "Search")
-            }
-            button("Unhooked settings", action: openSettings) {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 23, weight: .regular))
             }
             tab(.messages, "paperplane", "paperplane.fill", "Messages")
                 .overlay {
@@ -94,6 +89,9 @@ struct BottomBar: View {
                             .accessibilityLabel("New messages")
                     }
                 }
+            if !messagesOnly {
+                tab(.search, "magnifyingglass", "magnifyingglass", "Search")
+            }
             if !messagesOnly || bar.profilePath != nil {
                 button("Profile", action: { bar.tapped(.profile); go(.profile) }) {
                     profilePicture
@@ -110,20 +108,21 @@ struct BottomBar: View {
 
     private func tab(_ tab: BarState.Tab, _ icon: String, _ filled: String, _ name: String) -> some View {
         let on = bar.selected == tab
-        return button(name, action: { bar.tapped(tab); go(tab) }) {
+        return button(name, settings: tab == (messagesOnly ? .messages : .home) ? openSettings : nil,
+                      action: { bar.tapped(tab); go(tab) }) {
             Image(systemName: on ? filled : icon)
                 .font(.system(size: 23, weight: on && icon == filled ? .heavy : .regular))
         }
     }
 
-    private func button<Label: View>(_ name: String, action: @escaping () -> Void,
+    private func button<Label: View>(_ name: String, settings: (() -> Void)? = nil, action: @escaping () -> Void,
                                      @ViewBuilder label: () -> Label) -> some View {
-        Button(action: action) {
+        BarButton(settings: settings, action: action) {
             label()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(BarButtonStyle())
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityLabel(name)
     }
 
@@ -179,10 +178,6 @@ struct GlassBottomBar: View {
         HStack(spacing: 0) {
             if !messagesOnly {
                 item(.home, "house", "house.fill", "Home")
-                item(.search, "magnifyingglass", "magnifyingglass", "Search")
-            }
-            button("Unhooked settings", on: false, action: openSettings) {
-                Image(systemName: "gearshape").font(.system(size: 22, weight: .regular))
             }
             item(.messages, "paperplane", "paperplane.fill", "Messages")
                 .overlay {
@@ -191,6 +186,9 @@ struct GlassBottomBar: View {
                             .accessibilityLabel("New messages")
                     }
                 }
+            if !messagesOnly {
+                item(.search, "magnifyingglass", "magnifyingglass", "Search")
+            }
             if !messagesOnly || bar.profilePath != nil {
                 button("Profile", on: bar.selected == .profile, action: { bar.tapped(.profile); go(.profile) }) {
                     AsyncImage(url: bar.avatar) { image in
@@ -215,32 +213,63 @@ struct GlassBottomBar: View {
 
     private func item(_ tab: BarState.Tab, _ icon: String, _ filled: String, _ name: String) -> some View {
         let on = bar.selected == tab
-        return button(name, on: on, action: { bar.tapped(tab); go(tab) }) {
+        return button(name, on: on, settings: tab == (messagesOnly ? .messages : .home) ? openSettings : nil,
+                      action: { bar.tapped(tab); go(tab) }) {
             Image(systemName: on ? filled : icon)
                 .font(.system(size: 22, weight: on && icon == filled ? .heavy : .regular))
         }
     }
 
-    private func button<Label: View>(_ name: String, on: Bool, action: @escaping () -> Void,
+    private func button<Label: View>(_ name: String, on: Bool, settings: (() -> Void)? = nil, action: @escaping () -> Void,
                                      @ViewBuilder label: () -> Label) -> some View {
-        Button(action: action) {
+        BarButton(settings: settings, action: action) {
             label()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    // The lighter capsule behind the selected button. One shape, it slides between buttons.
-                    if on {
-                        // Over the darker glass in dark mode it needs more white to come out as Instagram's (66 of 255;
-                        // on the phone 0.26 over a bar of 9 gave 73, 0.21 over 17.5 gave 67). In light Instagram's pill is
-                        // 240 over a white bar; black 0.1 gave 227, 0.06 gave 244, so 0.08.
-                        Capsule().fill(Color.primary.opacity(dark ? 0.205 : 0.08))
-                            .matchedGeometryEffect(id: "selected", in: selection)
-                    }
-                }
                 .contentShape(Capsule())
         }
-        .buttonStyle(BarButtonStyle())
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            // The lighter capsule behind the selected button. One shape, it slides between buttons.
+            if on {
+                // Over the darker glass in dark mode it needs more white to come out as Instagram's (66 of 255;
+                // on the phone 0.26 over a bar of 9 gave 73, 0.21 over 17.5 gave 67). In light Instagram's pill is
+                // 240 over a white bar; black 0.1 gave 227, 0.06 gave 244, so 0.08.
+                Capsule().fill(Color.primary.opacity(dark ? 0.205 : 0.08))
+                    .matchedGeometryEffect(id: "selected", in: selection)
+            }
+        }
         .accessibilityLabel(name)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// One button of either bar. With `settings`, holding it offers Settings: Instagram's bar has no gear.
+private struct BarButton<Label: View>: View {
+    let settings: (() -> Void)?
+    let action: () -> Void
+    let label: Label
+
+    init(settings: (() -> Void)?, action: @escaping () -> Void, @ViewBuilder label: () -> Label) {
+        self.settings = settings
+        self.action = action
+        self.label = label()
+    }
+
+    var body: some View {
+        if let settings {
+            Menu {
+                Button("Settings", action: settings)
+            } label: {
+                label
+            } primaryAction: {
+                action()
+            }
+            .menuStyle(.button)
+            .buttonStyle(BarButtonStyle())
+        } else {
+            Button(action: action) { label }
+                .buttonStyle(BarButtonStyle())
+        }
     }
 }
 

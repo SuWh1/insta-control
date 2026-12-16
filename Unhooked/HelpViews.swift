@@ -96,7 +96,7 @@ struct HelpList: View {
                         .buttonStyle(.plain)
                     }
                 } footer: {
-                    Text("After you log in, all of this is under the gear in the middle of the bottom bar.")
+                    Text("After you log in, all of this is in Settings: hold the first button in the bar.")
                 }
                 Section {
                     NavigationLink { SupportView() } label: {
@@ -157,7 +157,7 @@ struct LoginHelpView: View {
                         "Backup codes work too. You'll find them in the Instagram app's two-factor settings."]),
         Problem(title: "It signed me into the wrong account",
                 why: "Instagram picked an account that was saved before.",
-                steps: ["Open Settings in Unhooked (the gear) and tap Log out of Instagram.",
+                steps: ["Hold the first button in the bar, open Settings and tap Log out of Instagram.",
                         "Type the right username and password yourself instead of picking a saved one."]),
         Problem(title: "I signed in and nothing loads",
                 why: "Usually a short hiccup on the way back from Instagram's sign-in.",

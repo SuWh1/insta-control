@@ -231,7 +231,7 @@ final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScri
                 model.checkPostReminder()
             }
         case "blockedReel":
-            model.showToast("Reels from friends are switched off. Change it under the gear.")
+            model.showToast("Reels from friends are switched off. To change it, hold the first button in the bar.")
         case "colors":
             model.topColor = WebCoordinator.color(from: body["top"] as? String) ?? model.topColor
             model.bottomColor = WebCoordinator.color(from: body["bottom"] as? String) ?? model.bottomColor

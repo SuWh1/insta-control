@@ -316,7 +316,8 @@ final class GestureTests: XCTestCase {
         app.buttons["Profile"].tap()
         sleep(4)
         shot("bar-5-profile")
-        app.buttons["Unhooked settings"].tap()
+        app.buttons["Home"].press(forDuration: 1)
+        app.buttons["Settings"].tap()
         sleep(2)
         shot("bar-6-settings")
     }

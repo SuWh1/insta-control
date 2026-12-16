@@ -13,9 +13,6 @@ struct IntroView: View {
         #endif
     }()
     @State private var showDataSafety = false
-    /// Settings opened from the gear on the last page. It opens over the intro, so closing it comes
-    /// back to the same page.
-    @State private var showSettings = false
     private let lastPage = 5
 
     var body: some View {
@@ -41,9 +38,6 @@ struct IntroView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: page)
         .interactiveDismissDisabled()
-        .sheet(isPresented: $showSettings) {
-            SettingsView(model: model)
-        }
         .sheet(isPresented: $showDataSafety) {
             NavigationStack {
                 DataSafetyView()
@@ -157,7 +151,7 @@ struct IntroView: View {
                 .font(.title2.bold())
             point("lock.fill", "You log in on Instagram's own page. Unhooked never sees your password.")
             point("iphone", "Nothing leaves your phone. No tracking, no account, no ads of our own.")
-            point("gearshape", "Change your choices any time with the gear in the bottom bar.")
+            point("gearshape", "Change your choices any time: hold the first button in the bar.")
             Button {
                 showDataSafety = true
             } label: {
@@ -173,23 +167,20 @@ struct IntroView: View {
         .padding(32)
     }
 
-    /// Last page: everything about the app is behind the gear in the middle of the bottom bar.
+    /// Last page: everything about the app is behind the first button in the bar.
     private var gearPage: some View {
         VStack(spacing: 18) {
             Spacer()
-            Image(systemName: "gearshape.fill")
+            Image(systemName: "house.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(.tint)
-            Text("Everything's under the gear")
+            Text("Hold the first button")
                 .font(.title2.bold())
-            Text("Settings, help, privacy, time limits and everything about Unhooked: tap the gear in the middle of the bottom bar.")
+            Text("Settings, help, privacy and time limits all open from there.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Spacer()
             nextButton("Continue to Instagram") { model.finishIntro() }
-                .padding(.bottom, -16)
-            GearPointer { showSettings = true }
-            .padding(.bottom, 44)
         }
         .padding(.horizontal, 32)
     }
@@ -231,50 +222,5 @@ struct IntroView: View {
         }
         .buttonStyle(.borderedProminent)
         .padding(.bottom, 40)
-    }
-}
-
-/// A copy of the bottom bar with an arrow bouncing above the gear in the middle.
-private struct GearPointer: View {
-    /// Tapping the gear here does what it does in the real bar: closes the intro and opens Settings.
-    let open: () -> Void
-    @State private var bounce = false
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "arrow.down")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.tint)
-                .offset(y: bounce ? 6 : -4)
-                .animation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true), value: bounce)
-            HStack(spacing: 0) {
-                icon("house")
-                icon("magnifyingglass")
-                Button(action: open) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(.white)
-                        .frame(width: 46, height: 46)
-                        .background(Color.accentColor, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open Settings")
-                .frame(maxWidth: .infinity)
-                icon("paperplane")
-                icon("person.crop.circle")
-            }
-            .frame(height: 56)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .padding(.horizontal, -16)
-        .onAppear { bounce = true }
-        .accessibilityElement(children: .contain)
-    }
-
-    private func icon(_ name: String) -> some View {
-        Image(systemName: name)
-            .font(.system(size: 21))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
     }
 }
