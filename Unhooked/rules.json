@@ -7,7 +7,7 @@
     "meta.com"
   ],
   "settingsButton": {
-    "link": "a[href='/reels/']",
+    "link": "a[href='/']",
     "sibling": "a[href='/direct/inbox/']"
   },
   "blocks": [

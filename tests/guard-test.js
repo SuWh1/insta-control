@@ -6,7 +6,7 @@ const file = JSON.parse(rules);
 // Same resolution as RuleStore.resolve in the app. "overrides" plays the part of the user's settings.
 function resolve(overrides) {
   overrides = overrides || {};
-  const active = { home: file.home, hide: [], pages: [], hideFixedWithText: [], hideArticlesWithText: [], blockPaths: [], dropFeedItems: [], hideGroupsWithHeading: [], feedEndNote: null, dmReels: 'one', settingsButton: file.settingsButton, greyscale: !!overrides.greyscale, debug: !!overrides.debug, ownBar: !!overrides.ownBar, callButton: !!overrides.callButton };
+  const active = { home: file.home, hide: [], pages: [], hideFixedWithText: [], hideArticlesWithText: [], blockPaths: [], dropFeedItems: [], hideGroupsWithHeading: [], feedEndNote: null, dmReels: 'one', settingsButton: file.settingsButton, greyscale: !!overrides.greyscale, debug: !!overrides.debug, ownBar: !!overrides.ownBar, floatBar: !!overrides.floatBar, callButton: !!overrides.callButton };
   active.liveKeyboard = !!overrides.liveKeyboard;
   file.blocks.forEach(b => {
     const on = b.locked ? true : (b.id in overrides ? overrides[b.id] : b.default);
@@ -48,7 +48,7 @@ function run(startPath, overrides) {
     addEventListener(n, f) { const before = listeners['doc:' + n]; listeners['doc:' + n] = before ? function (e) { before(e); f(e); } : f; },
   };
   const window = { dispatchEvent(e) { log.push('event:' + e.type); if (listeners['win:' + e.type]) listeners['win:' + e.type](e); }, scrollTo() { log.push('scrollTop'); }, addEventListener(n, f) { listeners['win:' + n] = f; }, webkit: { messageHandlers: { unhooked: { postMessage(m) { messages.push(m); } } } } };
-  const ctx = { window, document, location, history, URL, String, RegExp, PopStateEvent: function (type) { this.type = type; }, setInterval(f) { return intervals.push(f); }, clearInterval(id) { intervals[id - 1] = () => {}; }, setTimeout() {}, innerHeight: 800, innerWidth: 400, getComputedStyle: () => ({ position: 'static', overflowY: 'visible' }) };
+  const ctx = { window, document, location, history, URL, String, RegExp, PopStateEvent: function (type) { this.type = type; }, setInterval(f) { return intervals.push(f); }, clearInterval(id) { intervals[id - 1] = () => {}; }, setTimeout() {}, clearTimeout() {}, innerHeight: 800, innerWidth: 400, getComputedStyle: () => ({ position: 'static', overflowY: 'visible' }) };
   // Like setTimeout above: frames never come by themselves, a test that wants them swaps this.
   window.requestAnimationFrame = function () {};
   vm.createContext(ctx);
@@ -139,12 +139,38 @@ check('explore grid shows again when switched off', !run('/', { explore: false }
 check('greyscale adds the filter', run('/', { greyscale: true }).styles[0].includes('grayscale(1)'));
 r = run('/');
 check('no heavy :has() selector on plain divs (it froze scrolling)', !/(^|\n)div:has\(a\[/.test(r.styles[0]));
-check('gear is drawn in the old Reels slot', r.styles[0].includes("a[data-unhooked-gear][data-unhooked-gear] { display: flex !important;") && r.styles[0].includes('data:image/svg+xml'));
+check("Instagram's bar: the Reels button is taken out and nothing is drawn in its place", r.styles[0].includes("a[href='/reels/'] { display: none !important; }") && !r.styles[0].includes('data-unhooked-gear'));
 {
-  let prevented = false;
-  const link = { getAttribute: () => '/reels/', hasAttribute: name => name === 'data-unhooked-gear' };
-  r.listeners['doc:click']({ target: { closest: () => link }, preventDefault() { prevented = true; }, stopPropagation() {} });
-  check('tapping the gear opens Settings and goes nowhere', prevented && r.messages.some(m => m.type === 'openSettings') && r.log.length === 0);
+  // Holding Home in Instagram's own bar opens Settings, as holding the first button does in the app's bar.
+  const timers = [];
+  r = run('/');
+  r.ctx.setTimeout = f => timers.push(f);
+  r.ctx.clearTimeout = id => { if (id) timers[id - 1] = () => {}; };
+  const homeLink = { getAttribute: () => '/', hasAttribute: name => name === 'data-unhooked-gear' };
+  const target = { closest: sel => (/data-unhooked-gear|^a\[href\]$/.test(sel) ? homeLink : null) };
+  const touch = { target, touches: [{ clientX: 30, clientY: 780 }] };
+  const settings = () => r.messages.filter(m => m.type === 'openSettings').length;
+  const tap = () => { let prevented = false; r.listeners['doc:click']({ target, preventDefault() { prevented = true; }, stopPropagation() {} }); return prevented; };
+  r.listeners['doc:touchstart'](touch);
+  timers.forEach(f => f());
+  r.listeners['doc:touchend']({});
+  check("Instagram's bar: holding Home opens Settings, and letting go goes nowhere", settings() === 1 && tap() === true);
+  r.listeners['doc:touchstart'](touch);
+  r.listeners['doc:touchend']({});
+  timers.forEach(f => f());
+  check("Instagram's bar: a quick tap on Home still goes home", settings() === 1 && tap() === false);
+  r.listeners['doc:touchstart'](touch);
+  r.listeners['doc:touchmove']({ target, touches: [{ clientX: 90, clientY: 782 }] });
+  timers.forEach(f => f());
+  check("Instagram's bar: pressing Home and sliding away does not open Settings", settings() === 1);
+}
+{
+  const float = run('/', { floatBar: true }).styles[0];
+  check("Instagram's bar: floats as a rounded, frosted capsule when the glass bar is on",
+    /\[data-unhooked-bar\] \{[^}]*border-radius: 29px[^}]*backdrop-filter/.test(float) && !float.includes('[data-unhooked-bar] { display: none'));
+  check("Instagram's bar: its own background and top line are cleared inside the capsule",
+    /\[data-unhooked-bar\] > div[^{]*\{ background: transparent !important; border-top-width: 0 !important; \}/.test(float));
+  check("Instagram's bar: stays as Instagram draws it when the glass bar is off", !run('/', {}).styles[0].includes('[data-unhooked-bar]'));
 }
 
 // 9. does nothing on other sites

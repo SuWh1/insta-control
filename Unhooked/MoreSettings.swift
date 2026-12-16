@@ -69,21 +69,16 @@ struct LabView: View {
                 Text("When you swipe back, Unhooked shows its own picture of the previous page and holds it until Instagram has finished drawing, so the old page never flashes. If swiping back ever feels wrong, switch this off to get the standard iPhone gesture.")
             }
             Section {
-                Toggle("Unhooked's own bottom bar", isOn: recommended(\.ownBar, "Unhooked's own bottom bar",
-                    why: "It's on by default because it works better: it answers a tap at once, stays in the messages list and holds the Liquid Glass bar. Without it you get Instagram's own bar back."))
-                if !store.ownBar {
-                    offNote("Off: Instagram's own bar is back. It reacts more slowly and is missing in the messages list.")
-                }
+                Toggle("Unhooked's own bottom bar", isOn: toggle(\.ownBar))
             } footer: {
-                Text("Answers a tap at once and is also there in the messages list. Switch it off to get Instagram's bar back, with the gear in the old Reels slot.")
+                Text("Off: Instagram's own bar with its own icons, Reels taken out. Hold Home for Settings. On: the app's bar, which answers a tap at once, stays in the messages list and can be Liquid Glass.")
             }
             // Liquid Glass only exists from iOS 26 on: older iPhones never see this switch.
             if RuleStore.glassAvailable {
                 Section {
                     Toggle("Liquid Glass bottom bar", isOn: toggle(\.glassBar))
-                        .disabled(!store.ownBar)
                 } footer: {
-                    Text("The bottom bar floats over the page as a capsule of Apple's Liquid Glass, like in Instagram's newest app, and posts scroll on underneath it. Needs Unhooked's own bottom bar. Follows Reduce Transparency in the iPhone's settings.")
+                    Text("The bottom bar floats over the page as a capsule, like in Instagram's newest app, and posts scroll on underneath it. Instagram's own bar gets frosted glass; Unhooked's own bar gets Apple's Liquid Glass.")
                 }
             }
 

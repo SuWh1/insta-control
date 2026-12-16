@@ -1,7 +1,7 @@
 /// The script that runs inside the Instagram page.
 ///
 /// What it does:
-///   1. Adds CSS that hides what the user switched off, and draws the Settings gear.
+///   1. Adds CSS that hides what the user switched off.
 ///   2. Refuses moves to blocked addresses that happen inside the page
 ///      (Instagram changes "page" without loading a new one, so Swift never sees those).
 ///   3. Keeps the Reel viewer in chats to the one Reel that was opened.
@@ -15,7 +15,7 @@
 ///   page cannot answer the finger: scrolling stalled and the feed fell behind.
 ///   Now the work is split in two:
 ///     - "watch": runs on every change, but only looks at the pieces that were just added.
-///     - "tick":  the slow housekeeping (gear, banner, colours), a few times a second at most.
+///     - "tick":  the slow housekeeping (Home in the bar, banner, colours), a few times a second at most.
 ///
 /// It only hides elements, checks addresses and reads short labels such as "Ad".
 /// It never reads messages, captions or passwords.
@@ -29,12 +29,13 @@ enum GuardScript {
 
       var rules = __UNHOOKED_RULES__;
       var home = rules.home || '/';
-      // With Unhooked's own bottom bar, Instagram's bar is hidden and needs no gear.
+      // With Unhooked's own bottom bar, Instagram's bar is hidden and Home needs no hold.
       var ownBar = !!rules.ownBar;
+      var floatBar = !ownBar && !!rules.floatBar;
       // The Liquid Glass bar's height plus its gap to the screen's edge (see GlassBottomBar in the app).
       var glassRoom = window.screen && screen.height >= 812 ? 86 : 74;
       var gear = ownBar ? null : (rules.settingsButton || null);
-      var GEAR = 'a[data-unhooked-gear][data-unhooked-gear]';
+      var GEAR = 'a[data-unhooked-gear]';
       var bannerTexts = rules.hideFixedWithText || [];
       var articleTexts = rules.hideArticlesWithText || [];
       var dmReels = rules.dmReels || 'one';
@@ -216,11 +217,6 @@ enum GuardScript {
 
       // ---------------------------------------------------------------- CSS
 
-      var GEAR_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="COLOR" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
-      function gearImage(color) {
-        return 'url("data:image/svg+xml,' + encodeURIComponent(GEAR_ICON.replace('COLOR', color)) + '")';
-      }
-
       function addStyle() {
         if (document.getElementById('unhooked-style')) { return; }
         // One rule per selector, so one bad selector cannot break the rest.
@@ -244,13 +240,6 @@ enum GuardScript {
           lines.push("html[data-unhooked-feed-end] main[role='main']::after { content: " + JSON.stringify(rules.feedEndNote) +
             '; display: block; padding: 40px 32px 120px; text-align: center; color: #8e8e8e; font: 15px -apple-system, system-ui, sans-serif; }');
         }
-        // The Settings gear takes over the old Reels slot in the bottom bar. The link is tagged by
-        // script (tagGear) and styled through the tag. Nothing is added to Instagram's page.
-        if (gear) {
-          lines.push(GEAR + ' { display: flex !important; width: 48px; height: 48px; background: ' + gearImage('#000000') + ' center / 24px 24px no-repeat; }');
-          lines.push(GEAR + ' > * { visibility: hidden !important; }');
-          lines.push('@media (prefers-color-scheme: dark) { ' + GEAR + ' { background-image: ' + gearImage('#ffffff') + '; } }');
-        }
         // Things shaped like the "Use the app" banner are hidden the instant they appear, before any
         // script can look at them. hideBanners() then shows again whatever turns out not to be one.
         (rules.hideCandidates || []).forEach(function (selector) {
@@ -269,6 +258,20 @@ enum GuardScript {
           if (rules.glassBar) {
             lines.push('body::after { content: ""; display: block; height: var(--unhooked-bar-room, 0px); }');
           }
+        }
+        // Instagram's own bar as a floating capsule of frosted glass, placed like the app's glass bar.
+        // Its layers (measured 16 Dec 2026) carry their own background and a top line, which go.
+        if (floatBar) {
+          lines.push('[data-unhooked-bar] { left: 22px !important; right: 22px !important; width: auto !important;' +
+            ' bottom: max(12px, calc(env(safe-area-inset-bottom) - 11px)) !important; padding: 4px 0 !important;' +
+            ' border-radius: 29px !important; overflow: hidden !important; background: rgba(255, 255, 255, 0.74) !important;' +
+            ' -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);' +
+            ' box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08) !important; }');
+          lines.push('html.__fb-dark-mode [data-unhooked-bar] { background: rgba(24, 26, 30, 0.68) !important;' +
+            ' box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14) !important; }');
+          var layer = '[data-unhooked-bar] > div';
+          var layers = [layer, layer + ' > div', layer + ' > div > div', layer + ' > div > div > div', layer + ' > div > div > div > div'];
+          lines.push(layers.join(', ') + ' { background: transparent !important; border-top-width: 0 !important; }');
         }
         // App feel: no grey flash on taps, no "Open in new tab / Copy link" popup on a long press.
         lines.push('* { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }');
@@ -540,7 +543,7 @@ enum GuardScript {
         }
       }
 
-      // Find the Reels link in Instagram's bottom bar and tag it as the gear.
+      // Find Home in Instagram's bottom bar and tag it: holding it opens Settings.
       var gearSeen = false;
       function tagGear() {
         if (!gear) { return; }
@@ -633,8 +636,17 @@ enum GuardScript {
       var avatar = rules.avatar || null;
       var messagesOnly = !!rules.messagesOnly;
       var lastBar = '';
+      // The Reels button is hidden, but its empty slot still takes a share of the row: it goes too.
+      function hideReelsSlot(bar) {
+        var el = bar.querySelector("a[href='/reels/']");
+        while (el && el.parentElement && el.parentElement !== bar && el.parentElement.children.length < 3) { el = el.parentElement; }
+        if (el && el.parentElement !== bar && !el.hasAttribute('data-unhooked-hidden')) { el.setAttribute('data-unhooked-hidden', '1'); }
+      }
       function tagBar() {
-        if (!ownBar || (barEl && barEl.isConnected)) { return; }
+        if (barEl && barEl.isConnected) {
+          if (!ownBar) { hideReelsSlot(barEl); }
+          return;
+        }
         barEl = null;
         var link = document.querySelector("a[href='/direct/inbox/']");
         var el = link;
@@ -644,6 +656,7 @@ enum GuardScript {
             if (el.querySelector("a[href='/explore/']")) {
               el.setAttribute('data-unhooked-bar', '1');
               barEl = el;
+              if (!ownBar) { hideReelsSlot(el); }
               // The last link in the bar is your own profile, with your picture in it.
               var links = el.querySelectorAll('a[href]');
               var last = links[links.length - 1];
@@ -995,7 +1008,7 @@ enum GuardScript {
         }
         var articles = null;
         var sawVideo = false;
-        var needsBar = ownBar && !(barEl && barEl.isConnected);
+        var needsBar = !(barEl && barEl.isConnected);
         var barChanged = needsBar && !!barEl;
         var barLinks = "a[href='/direct/inbox/'],a[href='/explore/']";
         var chats = inChats();
@@ -2112,7 +2125,32 @@ enum GuardScript {
         settleSoon(marks, true);
       });
 
-      // Taps. The gear opens Settings, links to blocked addresses never start.
+      // Holding Home in Instagram's bar opens Settings, as holding the first button does in the app's own bar.
+      var holdTimer = null;
+      var held = false;
+      var holdFrom = null;
+      document.addEventListener('touchstart', function (event) {
+        held = false;
+        letGo();
+        var target = event.target;
+        if (!gear || !target || !target.closest || !target.closest(GEAR)) { return; }
+        var touch = event.touches && event.touches[0];
+        holdFrom = touch ? { x: touch.clientX, y: touch.clientY } : null;
+        holdTimer = setTimeout(function () {
+          held = true;
+          tellApp({ type: 'haptic', kind: 'select' });
+          tellApp({ type: 'openSettings' });
+        }, 500);
+      }, true);
+      function letGo() { clearTimeout(holdTimer); holdTimer = null; }
+      document.addEventListener('touchmove', function (event) {
+        var touch = holdTimer && holdFrom && event.touches && event.touches[0];
+        if (touch && Math.abs(touch.clientX - holdFrom.x) + Math.abs(touch.clientY - holdFrom.y) > 10) { letGo(); }
+      }, true);
+      document.addEventListener('touchend', letGo, true);
+      document.addEventListener('touchcancel', letGo, true);
+
+      // Taps. Letting go of a held Home goes nowhere, links to blocked addresses never start.
       var blockedTaps = 0;
       var lastBlockedTap = 0;
       document.addEventListener('click', function (event) {
@@ -2120,9 +2158,9 @@ enum GuardScript {
         if (!target || !target.closest) { return; }
         function stop() { event.preventDefault(); event.stopPropagation(); }
         var link = target.closest('a[href]');
-        if (link && gear && link.hasAttribute && link.hasAttribute('data-unhooked-gear')) {
+        if (link && held && link.hasAttribute && link.hasAttribute('data-unhooked-gear')) {
+          held = false;
           stop();
-          tellApp({ type: 'openSettings' });
           return;
         }
         if (link && isBlocked(pathOf(link.getAttribute('href')))) {

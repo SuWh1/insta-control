@@ -9,7 +9,7 @@ struct RuleFile: Codable {
     var home: String
     /// Sites that may load inside the app. Everything else opens in Safari.
     var allowedHosts: [String]
-    /// Where the Settings gear goes inside Instagram's bottom bar (the old Reels slot).
+    /// Home in Instagram's bottom bar, which opens Settings when held.
     var settingsButton: SettingsButton?
     var blocks: [Block]
     var choices: [Choice]
@@ -108,6 +108,8 @@ struct ActiveRules: Codable {
     /// The Liquid Glass bottom bar floats over the page (Lab, iOS 26 and later): the page keeps room
     /// at its end so nothing stays hidden under it.
     var glassBar = false
+    /// Instagram's own bar floats over the page as a capsule of frosted glass (the same switch as glassBar).
+    var floatBar = false
     /// Messages only: the app opens on the messages list, and the feed and search are closed.
     var messagesOnly: Bool
     /// Your own profile's address and picture as last seen, so the bottom bar has them on pages
@@ -190,7 +192,7 @@ final class RuleStore {
     /// The app draws the bottom bar itself, so it answers a tap at once and is there in the messages list too.
     /// On unless switched off.
     var ownBar: Bool {
-        get { Self.onUnlessOff("extra.ownBar", defaults) }
+        get { defaults.bool(forKey: "extra.ownBar") }
         set { defaults.set(newValue, forKey: "extra.ownBar") }
     }
 
@@ -377,7 +379,7 @@ final class RuleStore {
                                 settingsButton: file.settingsButton,
                                 greyscale: defaults.bool(forKey: "extra.greyscale"),
                                 debug: defaults.bool(forKey: "extra.scrollReadout"),
-                                ownBar: onUnlessOff("extra.ownBar", defaults),
+                                ownBar: defaults.bool(forKey: "extra.ownBar"),
                                 callButton: defaults.bool(forKey: "extra.callsBeta"),
                                 liveKeyboard: onUnlessOff("extra.liveKeyboard", defaults),
                                 messagesOnly: defaults.bool(forKey: "extra.messagesOnly")
@@ -399,6 +401,7 @@ final class RuleStore {
             rules.dmReels = value(of: dmReels, defaults: defaults)
         }
         rules.glassBar = glassAvailable && rules.ownBar && onUnlessOff("extra.glassBar", defaults)
+        rules.floatBar = glassAvailable && !rules.ownBar && onUnlessOff("extra.glassBar", defaults)
         if rules.messagesOnly {
             // The messages list is home, and the feed and search send you back there.
             rules.home = "/direct/inbox/"

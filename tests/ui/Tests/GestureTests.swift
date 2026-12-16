@@ -24,7 +24,7 @@ final class GestureTests: XCTestCase {
     private func launch(_ name: String, page: String? = nil, path: String = "/", extra: [String] = [], wait: UInt32 = 3) {
         let log = "\(out)/\(name).log"
         try? Data().write(to: URL(fileURLWithPath: log))
-        var arguments = ["-eventLog", log] + extra
+        var arguments = ["-eventLog", log, "-extra.ownBar", "YES"] + extra
         if let page { arguments += ["-testPage", "\(pages)/\(page)", "-testPath", path] }
         app.launchArguments = arguments
         app.launch()
