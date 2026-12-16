@@ -207,11 +207,6 @@ struct ContentView: View {
                 .accessibilityValue(model.callPeer.displayName)
                 .transition(.opacity)
             }
-            // On Instagram's login pages: the way to Help, above the page so it covers nothing.
-            if model.onLoginPage && model.failure == nil {
-                LoginHelpBar(background: model.topColor ?? model.pageColor) { model.showHelp = true }
-                    .background(Color(uiColor: model.topColor ?? model.pageColor))
-            }
             // Today's time and posts seen. Not on the login pages, where nothing has been seen yet.
             if RuleStore.shared.showUsageBar && !model.onLoginPage && model.failure == nil && !RuleStore.shared.bareMode {
                 UsageBar(flashAfter: RuleStore.shared.usageFlashAfter, background: model.topColor ?? model.pageColor) { model.showSettings = true }

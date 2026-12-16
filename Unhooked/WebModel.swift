@@ -36,7 +36,7 @@ final class WebModel: ObservableObject {
             }
         }
     }
-    /// True on Instagram's login pages. A "Need help logging in?" bar shows there, and the time line does not.
+    /// True on Instagram's login pages. The time line does not show there.
     /// Logging in is not scrolling: time is not counted there, and no limit or break reminder shows.
     @Published var onLoginPage = false {
         didSet {
@@ -122,12 +122,10 @@ final class WebModel: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
-        showIntro = !defaults.bool(forKey: "hasSeenIntro")
         // In bare mode there is no gear in Instagram's bar, so the app shows its own.
         needsFloatingGear = RuleStore.shared.bareMode
         #if DEBUG
-        // Testing aids: "-skipIntro YES", "-showIntro YES", "-openSettings YES".
-        if defaults.bool(forKey: "skipIntro") { showIntro = false }
+        // Testing aids: "-showIntro YES", "-openSettings YES".
         if defaults.bool(forKey: "showIntro") { showIntro = true }
         if defaults.bool(forKey: "openSettings") { showSettings = true }
         if defaults.bool(forKey: "openHelp") { showHelp = true }
@@ -381,7 +379,6 @@ final class WebModel: ObservableObject {
     }
 
     func finishIntro() {
-        UserDefaults.standard.set(true, forKey: "hasSeenIntro")
         showIntro = false
     }
 

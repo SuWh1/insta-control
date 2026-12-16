@@ -135,59 +135,6 @@ struct UsageBarSettings: View {
     }
 }
 
-/// "Need help logging in?" on Instagram's login pages. It sits in its own strip above the page,
-/// so it never covers any of Instagram's buttons, and it stays until you are logged in.
-struct LoginHelpBar: View {
-    /// The page's colour behind it. The bar is drawn dark on a dark page and light on a light one.
-    let background: UIColor
-    let open: () -> Void
-
-    private var dark: Bool {
-        var white: CGFloat = 0
-        background.getWhite(&white, alpha: nil)
-        return white < 0.5
-    }
-
-    var body: some View {
-        // One bar for both questions: the promise is readable without tapping, and a tap opens
-        // Help, which has login help, why Instagram opens here and data safety.
-        Button(action: open) {
-            HStack(spacing: 12) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.green)
-                    .frame(width: 34, height: 34)
-                    .background(Color.green.opacity(0.18), in: Circle())
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Unhooked never sees your password")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.primary)
-                    Text("Why log in here? \u{00B7} Need help logging in?")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.leading, 8)
-            .padding(.trailing, 16)
-            .padding(.vertical, 7)
-            .background(.regularMaterial, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
-        .padding(.bottom, 8)
-        .environment(\.colorScheme, dark ? .dark : .light)
-        .accessibilityLabel("Unhooked never sees your password. Why log in here, and help with logging in.")
-    }
-}
-
 // MARK: - Picking a time
 
 /// A row for any time setting: a few ready-made choices, plus Custom for any number of hours and minutes.

@@ -230,9 +230,9 @@ final class RuleStore {
         }
     }
 
-    /// The line at the top with today's time and posts seen. On unless switched off.
+    /// The line at the top with today's time and posts seen. Off unless switched on.
     var showUsageBar: Bool {
-        get { defaults.object(forKey: "extra.usageBar") as? Bool ?? true }
+        get { defaults.bool(forKey: "extra.usageBar") }
         set { defaults.set(newValue, forKey: "extra.usageBar") }
     }
 
