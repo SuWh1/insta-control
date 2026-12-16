@@ -1,4 +1,7 @@
 .DS_Store
+
+# Your own name, team and iPhone (see .env.example).
+.env
 xcuserdata/
 *.xcuserstate
 DerivedData/
