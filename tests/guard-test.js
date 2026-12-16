@@ -527,4 +527,28 @@ check('gear is drawn in the old Reels slot', r.styles[0].includes("a[data-unhook
   r = run('/p/abc/', { ownBar: true });
   check('comments: other pages are not marked', r.attrs['data-unhooked-comments'] === undefined);
 }
+
+// The app keeps its start screen up until the page has something to show, then the page fades in.
+{
+  const ready = r => r.messages.filter(m => m.type === 'ready').length;
+  function page(path, drawn) {
+    const r = run(path);
+    r.ctx.document.body = { appendChild() {}, style: {} };
+    r.ctx.document.querySelector = sel => drawn.some(tag => new RegExp('(^|[\\s,>(])' + tag + '\\b').test(sel)) ? {} : null;
+    return r;
+  }
+  const look = r => { try { r.intervals[0](); } catch (e) { /* the rest of the look needs a fuller page */ } };
+  let r = page('/', []);
+  look(r);
+  check('start screen: stays while the feed has nothing drawn', ready(r) === 0);
+  r = page('/', ['main']);
+  look(r);
+  check('start screen: stays while the feed shows only its empty frame', ready(r) === 0);
+  r = page('/', ['main', 'article']);
+  look(r); look(r);
+  check('start screen: goes once the first post is drawn, said only once', ready(r) === 1);
+  r = page('/accounts/login/', ['form']);
+  look(r);
+  check('start screen: goes once the login form is drawn', ready(r) === 1);
+}
 console.log(fail === 0 ? 'ALL PASS' : fail + ' FAILED');

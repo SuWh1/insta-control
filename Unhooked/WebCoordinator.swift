@@ -8,7 +8,6 @@ import WebKit
 final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIScrollViewDelegate {
     private let model: WebModel
     private let store = RuleStore.shared
-    private var progressObservation: NSKeyValueObservation?
     private var sizeObservation: NSKeyValueObservation?
     private var colorObservation: NSKeyValueObservation?
     private var urlObservation: NSKeyValueObservation?
@@ -103,11 +102,6 @@ final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScri
                 webView.useOwnKeyboardClass(!login)
             }
         }
-        progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { [weak self] webView, _ in
-            Task { @MainActor in
-                self?.model.progress = webView.estimatedProgress
-            }
-        }
     }
 
     /// True when Instagram's login cookie is present.
@@ -194,6 +188,8 @@ final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScri
             swipeBack.route(kind: body["kind"] as? String ?? "",
                             depth: body["depth"] as? Int ?? 0,
                             overlay: body["overlay"] as? Bool ?? false)
+        case "ready":
+            model.pageReady = true
         case "settled":
             swipeBack.settled()
         case "touch":

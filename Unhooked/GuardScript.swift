@@ -920,8 +920,16 @@ enum GuardScript {
         };
       }
 
+      var readySent = false;
+      function reportReady() {
+        if (readySent || !document.querySelector(location.pathname === '/' ? 'article' : 'main, form')) { return; }
+        readySent = true;
+        tellApp({ type: 'ready' });
+      }
+
       function tick() {
         if (!document.body) { return; }
+        reportReady();
         markPage();
         markComposer();
         markHeader();
@@ -1022,6 +1030,7 @@ enum GuardScript {
         // Instagram's bar is hidden in the same moment it appears, so it never shows next to ours.
         if (barChanged) { tagBar(); reportBar(); }
         if (sawVideo) { handleReelViewers(); }
+        if (!readySent) { reportReady(); }
       }
       function startWatching() {
         if (!document.body || typeof MutationObserver === 'undefined') { return; }

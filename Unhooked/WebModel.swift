@@ -4,7 +4,8 @@ import WebKit
 /// What the screen needs to know: is the page loading, did it fail, which sheets are open.
 @MainActor
 final class WebModel: ObservableObject {
-    @Published var progress: Double = 0
+    /// False until the page has something to show. The start screen covers it until then.
+    @Published var pageReady = false
     @Published var isLoading = false
     @Published var failure: String?
     /// The page's own background colour, used to fill the areas around the web view (status bar, home bar).

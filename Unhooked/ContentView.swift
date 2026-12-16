@@ -99,6 +99,21 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: model.toast)
+        // Instagram's app opens on a still screen, not a white page that fills in with a loading line.
+        .overlay {
+            if !model.pageReady && model.failure == nil && !RuleStore.shared.bareMode {
+                Color(.systemBackground)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: model.pageReady)
+        .task {
+            try? await Task.sleep(for: .seconds(6))
+            model.pageReady = true
+        }
         .overlay {
             if let status = model.callStatus {
                 CallInvitation(peer: model.callPeer, status: status, cancel: model.calls.cancelDial)
@@ -249,11 +264,6 @@ struct ContentView: View {
             // the keyboard's, and the page's space jumped 34 points up and back with every keyboard.)
             InstagramWebView(model: model)
                 .ignoresSafeArea(.all, edges: showBar ? [] : .bottom)
-
-            if model.isLoading {
-                ProgressView(value: model.progress)
-                    .progressViewStyle(.linear)
-            }
 
             PullIndicator(state: model.pull)
 
