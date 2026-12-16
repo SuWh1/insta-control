@@ -1,3 +1,47 @@
+# insta-control
+
+Instagram without Reels on your iPhone. It is built on [Unhooked](https://github.com/Unhooked-Team/unhooked) (MIT licence): an app that shows instagram.com and takes Reels out everywhere. This fork adds the changes below. It is not on the App Store: you build it yourself, and a free Apple account is enough.
+
+Not affiliated with Instagram or Meta.
+
+## What this fork adds
+
+| Area | Change |
+|---|---|
+| Bottom bar | Instagram's own bar with its real icons, floating as a frosted capsule, with the Reels button and its slot removed. Hold Home to open Settings. Unhooked's own bar (Liquid Glass) is still a switch in Settings > Lab. |
+| Feed | Reels taken out of the feed, also from accounts you follow. Photo sets with a clip in them stay. |
+| Opening | Straight to Instagram, no intro. A plain screen until the first post is drawn, no loading line. |
+| Login | The app names itself Safari to Instagram, which ends a captcha loop on login. |
+| Renewing | A free Apple account signs apps for 7 days. `scripts/renew-phone.sh` renews the app from your Mac, every evening if you like, and the app warns you in its last 2 days. |
+| Your settings | Your app name, IDs and iPhone live in `.env`, which is never committed. |
+
+## Set up
+
+1. A Mac with Xcode 26 or later. In Xcode > Settings > Accounts, add your Apple ID (a free one works). Select it, then Manage Certificates > + > Apple Development.
+2. Copy `.env.example` to `.env` and fill it in. Keep comments out of `.env`, because Xcode reads it too.
+
+   | Key | What it is | Where to find it |
+   |---|---|---|
+   | `APP_NAME` | The name under the icon | Your choice |
+   | `BUNDLE_ID` | A unique ID for your copy of the app | Your choice, for example `com.yourname.unhooked` |
+   | `DEVELOPMENT_TEAM` | Your Apple team ID, 10 letters and digits | Run `security find-identity -v -p codesigning` to see your "Apple Development: …" name, then `security find-certificate -c "Apple Development: Your Name" -p \| openssl x509 -noout -subject`. The team ID is the `OU=` value. |
+   | `PHONE_ID` | Your iPhone | Connect it and run `xcrun devicectl list devices`. It is the Identifier column. |
+
+3. On the iPhone, turn on Settings > Privacy & Security > Developer Mode and restart. Connect it to the Mac and unlock it.
+4. Run `scripts/renew-phone.sh --now`. It builds the app and installs it. The first time, trust your Apple ID on the iPhone under Settings > General > VPN & Device Management.
+5. Optional: run `scripts/renew-phone.sh --install` and the Mac checks every evening at 20:00, renewing when 3 days or less are left. You get a Mac notification either way, and the log is `~/Library/Logs/insta-control-renew.log`.
+
+To use your own icon, replace `Unhooked/Assets.xcassets/AppIcon.appiconset/icon-1024.png` with a 1024 x 1024 PNG without transparency. If it should not be committed, run `git update-index --skip-worktree` on that path.
+
+## Tests for this fork
+
+| Command | What it checks |
+|---|---|
+| `node tests/guard-test.js` | The page script in a stand-in page: Reels out of the feed, the floating bar, holding Home, the start screen |
+| `node --test tests/look-test.js` | The `.env` wiring, bar order, defaults, login pages, the expiry warning and the renew script's settings |
+
+---
+
 # Unhooked
 
 Instagram without Reels, for iPhone.
